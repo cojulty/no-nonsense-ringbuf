@@ -1,0 +1,15 @@
+[package]
+name = "no-nonsense-ringbuf"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.63"
+description = "Fixed-capacity lock-free SPSC ring buffer"
+license = "MIT"
+repository = "https://github.com/cojulty/no-nonsense-ringbuf"
+keywords = ["ring-buffer", "spsc", "lock-free", "no-std"]
+categories = ["concurrency", "data-structures"]
+
+[dependencies]
+
+[profile.release]
+debug = true
