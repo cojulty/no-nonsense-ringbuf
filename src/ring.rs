@@ -11,16 +11,16 @@ use crate::cache::CachePadded;
 
 /// The un-split buffer. Construct it, then call [`RingBuffer::split`].
 pub struct RingBuffer<T> {
-    shared: Arc<Shared<T>>,
+    pub(crate) shared: Arc<Shared<T>>,
 }
 
-struct Shared<T> {
-    slots: Box<[UnsafeCell<MaybeUninit<T>>]>,
-    mask: usize,
+pub(crate) struct Shared<T> {
+    pub(crate) slots: Box<[UnsafeCell<MaybeUninit<T>>]>,
+    pub(crate) mask: usize,
     /// Written by the producer only.
-    head: CachePadded<AtomicUsize>,
+    pub(crate) head: CachePadded<AtomicUsize>,
     /// Written by the consumer only.
-    tail: CachePadded<AtomicUsize>,
+    pub(crate) tail: CachePadded<AtomicUsize>,
 }
 
 // SAFETY: access to the slots is handed out to exactly one producer and one
@@ -77,7 +77,7 @@ impl<T> RingBuffer<T> {
 /// The writing end. Only one may exist per buffer, and it is meant to be moved
 /// to the producer thread.
 pub struct Producer<T> {
-    shared: Arc<Shared<T>>,
+    pub(crate) shared: Arc<Shared<T>>,
 }
 
 impl<T> Producer<T> {
@@ -121,7 +121,7 @@ impl<T> Producer<T> {
 
 /// The reading end.
 pub struct Consumer<T> {
-    shared: Arc<Shared<T>>,
+    pub(crate) shared: Arc<Shared<T>>,
 }
 
 impl<T> Consumer<T> {
