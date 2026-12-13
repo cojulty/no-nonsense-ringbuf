@@ -27,6 +27,8 @@ assert_eq!(rx.pop(), None);
 | `RingBuffer::split()` | yields one `Producer` and one `Consumer` |
 | `Producer::push(item)` | `Err(item)` when full, never overwrites |
 | `Consumer::pop()` | `None` when empty |
+| `Producer::push_slice(&[T])` | fills what fits, returns the accepted count |
+| `Consumer::pop_into(&mut [T])` | moves what is queued, returns the moved count |
 | `Producer::is_full()` / `Consumer::is_empty()` | hint, may be stale by the next instruction |
 | `Producer::len()` / `Consumer::len()` | snapshot of the queue depth |
 
@@ -50,6 +52,15 @@ These hold for every build and are what the `unsafe` blocks rely on:
 
 Cursors live on separate 128-byte aligned fields. Without that, a `push` from
 one core invalidates the consumer's cache line on every item.
+
+## Batching
+
+The bulk variants (`push_slice`, `pop_into`) move the same items with one
+release store per run instead of one per item, which is usually what a log or
+metrics sink wants. Both stop at the capacity or empty boundary and return the
+count, so the caller always knows how much of the run was accepted and the
+prefix stays in FIFO order. They clone (`push_slice`) or require `Copy`
+(`pop_into`); the single-item API does neither.
 
 ## Failure modes
 
@@ -86,8 +97,10 @@ cargo test --release
 ```
 src/lib.rs      crate docs, invariants, re-exports
 src/ring.rs     cursors, push/pop, drop handling
+src/batch.rs    bulk push_slice/pop_into transfers
 src/cache.rs    128-byte padding wrapper for the cursors
 tests/spsc.rs   FIFO, full/empty, wrap-around, drop count, cross-thread order
+tests/batch.rs  bulk prefix, capacity and wrap behaviour
 examples/throughput.rs  local round-trip timing
 ```
 
