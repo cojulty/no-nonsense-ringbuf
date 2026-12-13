@@ -39,11 +39,15 @@
 //! assert_eq!(rx.pop(), Some(7));
 //! assert_eq!(rx.pop(), None);
 //! ```
+//!
+//! For bulk movement use [`Producer::push_slice`] and [`Consumer::pop_into`],
+//! which publish the cursor once per run instead of once per item.
 
 #![no_std]
 
 extern crate alloc;
 
+mod batch;
 mod cache;
 mod ring;
 
